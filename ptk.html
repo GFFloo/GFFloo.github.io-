@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0A1628" />
+  <title>Potoko Secondary School — PTK</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0A1628; --navy2: #0F1F3D; --gold: #F5C518; --gold2: #D4A800;
+      --white: #FFFFFF; --offwhite: #E8EBF0; --gray: #8892A4;
+      --border: rgba(245,197,24,.15); --radius: 8px;
+    }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { font-family: 'Barlow', sans-serif; background: var(--navy); color: var(--white); overflow-x: hidden; min-width: 320px; }
+    .page { display: none; } .page.active { display: block; }
+
+    /* LOADER */
+    #loader { position: fixed; inset: 0; z-index: 9999; background: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    .loader-badge { width: 64px; height: 64px; background: var(--gold); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--navy); animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+    .loader-bar-wrap { width: 180px; height: 3px; background: rgba(245,197,24,.15); border-radius: 10px; overflow: hidden; }
+    .loader-bar { height: 100%; background: var(--gold); animation: loadbar 1.4s ease forwards; }
+    @keyframes loadbar { from{width:0} to{width:100%} }
+    .loader-text { font-size: .75rem; color: var(--gray); letter-spacing: .1em; text-transform: uppercase; }
+    #loader.hidden { opacity: 0; pointer-events: none; transition: opacity .4s; }
+
+    /* TOAST */
+    #toast { position: fixed; bottom: 24px; right: 24px; z-index: 8000; background: var(--navy2); border: 1px solid var(--gold); border-radius: var(--radius); padding: 14px 22px; font-size: .88rem; color: var(--white); display: flex; align-items: center; gap: 10px; transform: translateY(80px); opacity: 0; transition: transform .3s, opacity .3s; max-width: min(340px, calc(100vw - 48px)); }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-color: #2E7D52; } #toast.error { border-color: #C0392B; }
+
+    /* TOPBAR */
+    .topbar { background: var(--navy2); border-bottom: 1px solid var(--border); padding: 7px 5%; display: flex; justify-content: space-between; align-items: center; font-size: .72rem; color: var(--gray); flex-wrap: wrap; gap: 6px; }
+    .topbar a { color: var(--gray); text-decoration: none; } .topbar a:hover { color: var(--gold); }
+    .topbar-right { display: flex; gap: 16px; align-items: center; }
+
+    /* NAV */
+    nav { position: sticky; top: 0; z-index: 500; background: rgba(10,22,40,0.97); backdrop-filter: blur(14px); border-bottom: 2px solid var(--gold); display: flex; align-items: center; padding: 0 5%; height: 68px; position: relative; }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: 36px; flex-shrink: 0; cursor: pointer; }
+    .logo-badge { width: 42px; height: 42px; background: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--navy); }
+    .logo-text strong { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 800; color: var(--white); }
+    .logo-text span { font-size: .65rem; color: var(--gold); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+    .nav-menu { display: flex; list-style: none; height: 68px; align-items: stretch; flex: 1; }
+    .nav-menu a { display: flex; align-items: center; height: 68px; padding: 0 15px; color: var(--offwhite); text-decoration: none; font-size: .82rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; transition: color .2s, background .2s; white-space: nowrap; cursor: pointer; }
+    .nav-menu a:hover, .nav-menu a.nav-active { color: var(--gold); background: rgba(245,197,24,.05); }
+    .nav-menu a.nav-active { border-bottom: 2px solid var(--gold); }
+    .nav-actions { display: flex; gap: 10px; margin-left: auto; align-items: center; }
+    .btn-upload-nav { display: flex; align-items: center; gap: 7px; background: transparent; border: 1px solid rgba(255,255,255,.25); color: var(--offwhite); padding: 9px 16px; border-radius: var(--radius); font-family: 'Barlow', sans-serif; font-weight: 600; font-size: .8rem; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: border-color .2s, color .2s; }
+    .btn-upload-nav:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-signin-nav { display: flex; align-items: center; gap: 7px; background: var(--gold); color: var(--navy); padding: 9px 20px; border-radius: var(--radius); font-family: 'Barlow', sans-serif; font-weight: 700; font-size: .8rem; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background .2s; }
+    .btn-signin-nav:hover { background: var(--gold2); }
+    .nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; margin-left: auto; }
+    .nav-hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: all .3s; }
+    .mobile-menu { display: none; flex-direction: column; background: var(--navy2); border-top: 1px solid var(--border); position: absolute; top: 68px; left: 0; right: 0; z-index: 499; }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { padding: 16px 5%; color: var(--offwhite); text-decoration: none; font-size: .9rem; font-weight: 600; text-transform: uppercase; border-bottom: 1px solid var(--border); cursor: pointer; transition: color .2s, background .2s; }
+    .mobile-menu a:hover { color: var(--gold); background: rgba(245,197,24,.05); }
+
+    /* SHARED */
+    .page-header { background: var(--navy2); border-bottom: 1px solid var(--border); padding: 48px 5% 36px; }
+    .page-header-inner { max-width: 1200px; margin: 0 auto; }
+    .ph-breadcrumb { font-size: .75rem; color: var(--gray); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ph-breadcrumb span { cursor: pointer; } .ph-breadcrumb span:hover { color: var(--gold); }
+    .ph-title { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; text-transform: uppercase; letter-spacing: -.5px; line-height: 1.1; }
+    .ph-sub { color: var(--gray); font-size: .9rem; margin-top: 8px; }
+    .page-body { max-width: 1200px; margin: 0 auto; padding: 48px 5%; }
+
+    .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: var(--radius); font-family: 'Barlow', sans-serif; font-weight: 600; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; border: none; transition: all .2s; text-decoration: none; white-space: nowrap; }
+    .btn-gold { background: var(--gold); color: var(--navy); } .btn-gold:hover { background: var(--gold2); }
+    .btn-ghost2 { background: transparent; border: 1px solid rgba(255,255,255,.2); color: var(--offwhite); } .btn-ghost2:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-danger { background: rgba(192,57,43,.15); border: 1px solid rgba(192,57,43,.4); color: #E74C3C; } .btn-danger:hover { background: rgba(192,57,43,.3); }
+    .btn-success { background: rgba(46,125,82,.2); border: 1px solid rgba(46,125,82,.4); color: #2ECC71; }
+    .btn-sm { padding: 7px 14px; font-size: .74rem; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .form-label { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--gray); }
+    .form-input, .form-select, .form-textarea { background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: var(--radius); color: var(--white); font-family: 'Barlow', sans-serif; font-size: .9rem; padding: 12px 16px; width: 100%; outline: none; transition: border-color .2s; -webkit-appearance: none; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--gold); }
+    .form-select option { background: var(--navy2); }
+    .form-textarea { resize: vertical; min-height: 100px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .search-bar { display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; transition: border-color .2s; }
+    .search-bar:focus-within { border-color: var(--gold); }
+    .search-bar input { background: none; border: none; outline: none; color: var(--white); font-family: 'Barlow', sans-serif; font-size: .9rem; flex: 1; min-width: 0; }
+    .search-bar input::placeholder { color: var(--gray); }
+
+    .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
+    .ftag { padding: 6px 14px; border-radius: 100px; border: 1px solid var(--border); font-size: .76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--gray); cursor: pointer; transition: all .2s; white-space: nowrap; }
+    .ftag:hover, .ftag.active { border-color: var(--gold); color: var(--gold); background: rgba(245,197,24,.08); }
+
+    .sec-divider { display: flex; align-items: center; gap: 16px; margin: 36px 0 24px; color: var(--gray); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+    .sec-divider::before, .sec-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .mini-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 32px; }
+    .mini-stat { background: var(--navy2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 18px; }
+    .mini-stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 800; color: var(--gold); line-height: 1; }
+    .mini-stat-label { font-size: .72rem; color: var(--gray); margin-top: 6px; text-transform: uppercase; letter-spacing: .06em; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ptk-table { width: 100%; border-collapse: collapse; min-width: 580px; }
+    .ptk-table th { text-align: left; padding: 12px 16px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gray); border-bottom: 1px solid var(--border); }
+    .ptk-table td { padding: 14px 16px; font-size: .88rem; border-bottom: 1px solid rgba(245,197,24,.06); vertical-align: middle; }
+    .ptk-table tr:hover td { background: rgba(245,197,24,.03); }
+
+    .file-icon { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .file-pdf { background: rgba(231,76,60,.15); color: #E74C3C; } .file-doc { background: rgba(52,152,219,.15); color: #3498DB; }
+    .file-ppt { background: rgba(230,126,34,.15); color: #E67E22; } .file-img { background: rgba(46,204,113,.15); color: #2ECC71; }
+    .file-other { background: rgba(149,165,166,.15); color: #95A5A6; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .badge-gold { background: rgba(245,197,24,.15); color: var(--gold); } .badge-blue { background: rgba(52,152,219,.15); color: #5DADE2; }
+    .badge-green { background: rgba(46,204,113,.15); color: #2ECC71; } .badge-gray { background: rgba(136,146,164,.12); color: var(--gray); }
+
+    .modal-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(6,14,28,.85); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: var(--navy2); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; transform: translateY(20px); transition: transform .3s; }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 26px; border-bottom: 1px solid var(--border); }
+    .modal-head h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; font-weight: 700; text-transform: uppercase; }
+    .modal-close { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.07); border: none; color: var(--gray); font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+    .modal-close:hover { background: rgba(255,255,255,.15); color: var(--white); }
+    .modal-body { padding: 26px; }
+
+    .drop-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 48px 24px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--gold); background: rgba(245,197,24,.04); }
+    .drop-zone-icon { font-size: 2.5rem; margin-bottom: 14px; }
+    .drop-zone p { color: var(--gray); font-size: .9rem; line-height: 1.6; } .drop-zone strong { color: var(--gold); }
+    #file-input { display: none; }
+
+    .ann-card { background: var(--navy2); border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; display: flex; gap: 18px; align-items: flex-start; transition: border-color .2s; }
+    .ann-card:hover { border-color: var(--gold); }
+    .ann-icon { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; background: rgba(245,197,24,.12); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .ann-title { font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+    .ann-body { font-size: .84rem; color: var(--gray); line-height: 1.6; }
+    .ann-date { font-size: .72rem; color: rgba(245,197,24,.6); margin-top: 8px; font-weight: 600; }
+
+    .prog-bar-wrap { background: rgba(255,255,255,.07); border-radius: 100px; height: 6px; overflow: hidden; }
+    .prog-bar { height: 100%; background: var(--gold); border-radius: 100px; }
+
+    .card { background: var(--navy2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color .25s, transform .25s; }
+    .card:hover { border-color: var(--gold); transform: translateY(-3px); }
+
+    .theme-toggle { width: 44px; height: 24px; border-radius: 100px; background: rgba(255,255,255,.1); border: 1px solid var(--border); position: relative; cursor: pointer; flex-shrink: 0; }
+    .theme-toggle::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); top: 2px; left: 2px; transition: left .2s; }
+    body.light-mode .theme-toggle::after { left: 22px; }
+    body.light-mode { --navy:#F0F4F8; --navy2:#E2E8F0; --white:#1A1A2E; --offwhite:#2D3748; --gray:#4A5568; --border:rgba(245,197,24,.3); }
+
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .55s ease, transform .55s ease; }
+    .reveal.on { opacity: 1; transform: none; }
+
+    /* ═══════════════════════════════
+       HOME — STUDOC-STYLE HERO
+    ═══════════════════════════════ */
+    #hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #0d1e3a 60%, #0a1628 100%);
+      padding: 72px 5% 80px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .hero-inner { max-width: 860px; margin: 0 auto; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: .78rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+    .hero-eyebrow::before, .hero-eyebrow::after { content: ''; display: block; width: 28px; height: 2px; background: var(--gold); }
+    .hero-title { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2.6rem, 5vw, 4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.5px; text-transform: uppercase; margin-bottom: 18px; color: var(--white); }
+    .hero-title .gold { color: var(--gold); }
+    .hero-sub { font-size: 1.05rem; color: var(--gray); line-height: 1.75; max-width: 600px; margin: 0 auto 40px; }
+
+    /* HERO SEARCH BOX */
+    .hero-search { display: flex; max-width: 640px; margin: 0 auto 32px; background: rgba(255,255,255,.06); border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color .2s; }
+    .hero-search:focus-within { border-color: var(--gold); }
+    .hero-search input { flex: 1; background: none; border: none; outline: none; color: var(--white); font-family: 'Barlow', sans-serif; font-size: .98rem; padding: 16px 20px; }
+    .hero-search input::placeholder { color: var(--gray); }
+    .hero-search button { background: var(--gold); border: none; color: var(--navy); font-family: 'Barlow', sans-serif; font-weight: 700; font-size: .88rem; text-transform: uppercase; letter-spacing: .05em; padding: 0 28px; cursor: pointer; transition: background .2s; white-space: nowrap; }
+    .hero-search button:hover { background: var(--gold2); }
+
+    /* HERO GRADE PILLS */
+    .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 0; }
+    .hpill { padding: 7px 16px; border-radius: 100px; border: 1px solid var(--border); font-size: .76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--gray); cursor: pointer; transition: all .2s; }
+    .hpill:hover { border-color: var(--gold); color: var(--gold); background: rgba(245,197,24,.08); }
+
+    /* STATS STRIP */
+    #stats-strip { background: var(--navy2); border-bottom: 1px solid var(--border); padding: 0 5%; }
+    .stats-strip-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .stat-strip-item { padding: 28px 20px; border-right: 1px solid var(--border); text-align: center; }
+    .stat-strip-item:last-child { border-right: none; }
+    .stat-strip-num { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 800; color: var(--gold); display: block; line-height: 1; }
+    .stat-strip-label { font-size: .74rem; color: var(--gray); margin-top: 6px; display: block; text-transform: uppercase; letter-spacing: .06em; }
+
+    /* RECENT DOCUMENTS SECTION */
+    #recent-docs { padding: 72px 5%; background: var(--navy); }
+    .recent-docs-inner { max-width: 1200px; margin: 0 auto; }
+    .sec-label { font-family: 'Barlow Condensed', sans-serif; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--gold); display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .sec-label::before { content: ''; width: 28px; height: 2px; background: var(--gold); }
+    .sec-title { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; text-transform: uppercase; letter-spacing: -.5px; margin-bottom: 10px; line-height: 1.1; }
+    .sec-sub { color: var(--gray); font-size: .92rem; max-width: 520px; line-height: 1.7; margin-bottom: 36px; }
+
+    /* DOC CARDS GRID — STUDOC STYLE */
+    .doc-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+    .doc-card { background: var(--navy2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; transition: border-color .22s, transform .22s, box-shadow .22s; }
+    .doc-card:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+    .doc-card-thumb { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3rem; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+    .doc-card-thumb .dc-badge { position: absolute; top: 10px; right: 10px; }
+    .doc-card-body { padding: 14px 16px; }
+    .doc-card-title { font-weight: 700; font-size: .9rem; line-height: 1.4; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .doc-card-meta { font-size: .72rem; color: var(--gray); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .doc-card-footer { padding: 10px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .doc-card-footer .btn { flex: 1; justify-content: center; padding: 8px 12px; font-size: .72rem; }
+
+    /* UPLOAD LOCKED BANNER */
+    .upload-lock-banner { background: linear-gradient(135deg, rgba(245,197,24,.08) 0%, rgba(245,197,24,.03) 100%); border: 1px solid rgba(245,197,24,.25); border-radius: 12px; padding: 28px 32px; display: flex; align-items: center; gap: 24px; margin-bottom: 36px; flex-wrap: wrap; }
+    .ulb-icon { font-size: 2.4rem; flex-shrink: 0; }
+    .ulb-text h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 800; text-transform: uppercase; margin-bottom: 6px; }
+    .ulb-text p { font-size: .86rem; color: var(--gray); line-height: 1.6; }
+    .ulb-actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* SUBJECTS GRID ON HOME */
+    #subjects-home { padding: 72px 5%; background: var(--navy2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .subjects-inner { max-width: 1200px; margin: 0 auto; }
+    .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+    .subject-card { background: var(--navy); border: 1px solid var(--border); border-radius: 10px; padding: 20px 16px; text-align: center; cursor: pointer; transition: border-color .2s, transform .2s; }
+    .subject-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .subject-card .sc-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .subject-card .sc-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: .92rem; text-transform: uppercase; letter-spacing: .04em; color: var(--white); margin-bottom: 4px; }
+    .subject-card .sc-count { font-size: .72rem; color: var(--gray); }
+
+    /* TRUST */
+    #trust { background: var(--navy); padding: 32px 5%; border-bottom: 1px solid var(--border); }
+    .trust-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 36px; flex-wrap: wrap; }
+    .trust-intro { font-family: 'Barlow Condensed', sans-serif; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--gray); white-space: nowrap; }
+    .trust-sep { width: 1px; height: 30px; background: var(--border); }
+    .trust-badges { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; flex: 1; }
+    .tbadge { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 16px; font-size: .78rem; font-weight: 600; color: var(--offwhite); }
+
+    /* CONTACT PAGE */
+    .contact-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+
+    /* PORTAL */
+    .dashboard-grid { display: grid; grid-template-columns: 240px 1fr; gap: 0; min-height: calc(100vh - 112px); }
+    .dash-sidebar { background: var(--navy2); border-right: 1px solid var(--border); padding: 28px 0; }
+    .dash-sidebar-title { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--gray); padding: 0 20px 12px; }
+    .dash-nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; font-size: .86rem; font-weight: 600; color: var(--gray); transition: all .2s; border-left: 3px solid transparent; }
+    .dash-nav-item:hover { color: var(--white); background: rgba(255,255,255,.03); }
+    .dash-nav-item.active { color: var(--gold); border-left-color: var(--gold); background: rgba(245,197,24,.05); }
+    .dash-main { padding: 36px 40px; overflow-y: auto; }
+
+    /* FOOTER */
+    footer { background: #060E1C; border-top: 1px solid var(--border); }
+    .footer-top { max-width: 1200px; margin: 0 auto; padding: 50px 5% 40px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; }
+    .footer-brand strong { font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--white); display: block; margin-bottom: 4px; }
+    .footer-brand .ptk { color: var(--gold); }
+    .footer-brand p { font-size: .8rem; color: var(--gray); line-height: 1.6; margin-top: 12px; }
+    .footer-col h4 { font-family: 'Barlow Condensed', sans-serif; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--gold); margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { color: var(--gray); text-decoration: none; font-size: .82rem; transition: color .2s; cursor: pointer; }
+    .footer-col a:hover { color: var(--gold); }
+    .footer-bottom { border-top: 1px solid var(--border); padding: 18px 5%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .footer-bottom p { font-size: .75rem; color: rgba(255,255,255,.25); }
+    .footer-dev { font-size: .72rem; color: var(--gold); opacity: .6; }
+
+    /* SAFE AREA */
+    @supports (padding: max(0px)) {
+      .topbar, nav { padding-left: max(5%, env(safe-area-inset-left)); padding-right: max(5%, env(safe-area-inset-right)); }
+      footer .footer-bottom { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) { .footer-top { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 860px) {
+      nav .nav-menu { display: none; } nav .nav-actions .btn-upload-nav { display: none; }
+      .nav-hamburger { display: flex; }
+      .dashboard-grid { grid-template-columns: 1fr; } .dash-sidebar { display: none; }
+      .stats-strip-inner { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .contact-info-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .dash-main { padding: 24px 20px; }
+    }
+    @media (max-width: 640px) {
+      .topbar { display: none; }
+      .page-body { padding: 28px 5%; }
+      #recent-docs, #subjects-home, #trust { padding: 48px 5%; }
+      .subjects-grid { grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); }
+      .doc-cards-grid { grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); }
+      .footer-top { grid-template-columns: 1fr; gap: 28px; padding: 36px 5% 28px; }
+      .stats-strip-inner { grid-template-columns: 1fr 1fr; }
+      .upload-lock-banner { flex-direction: column; text-align: center; }
+      .ulb-actions { margin-left: 0; width: 100%; justify-content: center; }
+      .hero-search { flex-direction: column; border-radius: 10px; }
+      .hero-search button { padding: 14px; border-radius: 0 0 8px 8px; }
+    }
+    @media (max-width: 400px) {
+      .stats-strip-inner { grid-template-columns: 1fr; }
+      .doc-cards-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (hover: none) { .doc-card:hover, .card:hover { transform: none; box-shadow: none; } }
+  </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-badge">PTK</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-text">Loading PTK Platform...</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span>Potoko Secondary School — Shakung Village, Moroke, Burgersfort, Limpopo &nbsp;|&nbsp; Grades 8–12 &nbsp;|&nbsp; 07:20–16:00</span>
+  <div class="topbar-right">
+    <a href="tel:+27793151796">📞 +27 79 315 1796</a>
+    <a onclick="goPage('contact')">📍 Contact</a>
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle light mode"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav" style="position:sticky;">
+  <div class="nav-logo" onclick="goPage('home')">
+    <div class="logo-badge">PTK</div>
+    <div class="logo-text">
+      <strong>Potoko Secondary</strong>
+      <span>Unity is Strength</span>
+    </div>
+  </div>
+  <ul class="nav-menu" id="nav-menu">
+    <li><a onclick="goPage('home')"      id="nl-home">Home</a></li>
+    <li><a onclick="goPage('resources')" id="nl-resources">Documents</a></li>
+    <li><a onclick="goPage('upload')"    id="nl-upload">Upload</a></li>
+    <li><a onclick="goPage('portal')"    id="nl-portal">My Portal</a></li>
+    <li><a onclick="goPage('contact')"   id="nl-contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a class="btn-upload-nav" onclick="requireLogin('upload')">⬆ Upload</a>
+    <a class="btn-signin-nav" onclick="goPage('signin')">🔐 Sign In</a>
+  </div>
+  <div class="nav-hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a onclick="goPage('home');closeMobile()">🏠 Home</a>
+  <a onclick="goPage('resources');closeMobile()">📚 Documents</a>
+  <a onclick="requireLogin('upload');closeMobile()">⬆ Upload Documents</a>
+  <a onclick="requireLogin('portal');closeMobile()">🎓 My Portal</a>
+  <a onclick="goPage('contact');closeMobile()">📍 Contact</a>
+  <a onclick="goPage('signin');closeMobile()">🔐 Sign In / Register</a>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: HOME
+═══════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO — STUDOC STYLE -->
+  <section id="hero">
+    <div class="hero-inner reveal">
+      <div class="hero-eyebrow">Potoko Secondary School · PTK</div>
+      <h1 class="hero-title">
+        Study Smarter.<br>
+        Find Your <span class="gold">Grade 8–12</span><br>
+        Documents Here.
+      </h1>
+      <p class="hero-sub">
+        The official document platform for Potoko Secondary School — browse, download, and upload notes, past papers, assignments, and study material for every grade and subject.
+      </p>
+      <div class="hero-search">
+        <input type="text" id="hero-search-input" placeholder="Search documents, subjects, grades..." onkeydown="if(event.key==='Enter'){heroSearch()}">
+        <button onclick="heroSearch()">🔍 Search</button>
+      </div>
+      <div class="hero-pills">
+        <span class="hpill" onclick="quickGrade('Grade 8')">Grade 8</span>
+        <span class="hpill" onclick="quickGrade('Grade 9')">Grade 9</span>
+        <span class="hpill" onclick="quickGrade('Grade 10')">Grade 10</span>
+        <span class="hpill" onclick="quickGrade('Grade 11')">Grade 11</span>
+        <span class="hpill" onclick="quickGrade('Grade 12')">Grade 12</span>
+        <span class="hpill" onclick="quickSubject('Mathematics')">Mathematics</span>
+        <span class="hpill" onclick="quickSubject('English')">English</span>
+        <span class="hpill" onclick="quickSubject('Physical Sciences')">Sciences</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <div id="stats-strip">
+    <div class="stats-strip-inner">
+      <div class="stat-strip-item reveal">
+        <span class="stat-strip-num" id="home-total-count">0</span>
+        <span class="stat-strip-label">Documents Available</span>
+      </div>
+      <div class="stat-strip-item reveal">
+        <span class="stat-strip-num">8–12</span>
+        <span class="stat-strip-label">Grades Covered</span>
+      </div>
+      <div class="stat-strip-item reveal">
+        <span class="stat-strip-num">12+</span>
+        <span class="stat-strip-label">Subjects</span>
+      </div>
+      <div class="stat-strip-item reveal">
+        <span class="stat-strip-num">Free</span>
+        <span class="stat-strip-label">Open Access</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT DOCUMENTS -->
+  <section id="recent-docs">
+    <div class="recent-docs-inner">
+      <div class="reveal">
+        <div class="sec-label">Latest Uploads</div>
+        <h2 class="sec-title">Recently Added Documents</h2>
+        <p class="sec-sub">The newest notes, past papers, and worksheets uploaded to the PTK library — ready to download.</p>
+      </div>
+      <div class="doc-cards-grid" id="home-doc-cards"></div>
+      <div style="text-align:center;margin-top:32px;">
+        <button class="btn btn-gold" onclick="goPage('resources')" style="padding:13px 36px;font-size:.88rem;">Browse All Documents →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBJECTS -->
+  <section id="subjects-home">
+    <div class="subjects-inner">
+      <div class="reveal">
+        <div class="sec-label">Browse by Subject</div>
+        <h2 class="sec-title">Find What You Need</h2>
+        <p class="sec-sub">Tap a subject to jump straight to its documents in the library.</p>
+      </div>
+      <div class="subjects-grid">
+        <div class="subject-card reveal" onclick="jumpSubject('Mathematics')"><div class="sc-icon">📐</div><div class="sc-name">Mathematics</div><div class="sc-count">Gr 8–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('English')"><div class="sc-icon">📝</div><div class="sc-name">English</div><div class="sc-count">Gr 8–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Physical Sciences')"><div class="sc-icon">⚗️</div><div class="sc-name">Physical Sciences</div><div class="sc-count">Gr 10–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Life Sciences')"><div class="sc-icon">🔬</div><div class="sc-name">Life Sciences</div><div class="sc-count">Gr 10–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Geography')"><div class="sc-icon">🌍</div><div class="sc-name">Geography</div><div class="sc-count">Gr 8–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('History')"><div class="sc-icon">📜</div><div class="sc-name">History</div><div class="sc-count">Gr 8–9</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Accounting')"><div class="sc-icon">📒</div><div class="sc-name">Accounting</div><div class="sc-count">Gr 10–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Business Studies')"><div class="sc-icon">💼</div><div class="sc-name">Business Studies</div><div class="sc-count">Gr 10–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Economics')"><div class="sc-icon">📊</div><div class="sc-name">Economics</div><div class="sc-count">Gr 10–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Life Orientation')"><div class="sc-icon">🎯</div><div class="sc-name">Life Orientation</div><div class="sc-count">Gr 8–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Sepedi')"><div class="sc-icon">🗣️</div><div class="sc-name">Sepedi</div><div class="sc-count">Gr 8–12</div></div>
+        <div class="subject-card reveal" onclick="jumpSubject('Agricultural Sciences')"><div class="sc-icon">🌱</div><div class="sc-name">Agricultural Sci</div><div class="sc-count">Gr 10–12</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section id="trust">
+    <div class="trust-inner">
+      <span class="trust-intro">Recognised by</span>
+      <div class="trust-sep"></div>
+      <div class="trust-badges">
+        <div class="tbadge">📋 DBE Registered</div>
+        <div class="tbadge">📚 CAPS Curriculum</div>
+        <div class="tbadge">✅ Safe Schools Programme</div>
+        <div class="tbadge">🏆 Community Excellence Award</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <strong>Potoko <span class="ptk">PTK</span> Secondary</strong>
+        <span style="font-size:.73rem;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:700;">Shakung Village · Burgersfort · Limpopo</span>
+        <p>The official document repository for Potoko Secondary School learners. Access notes, past papers, and study material for Grades 8 to 12 — anytime, anywhere.</p>
+      </div>
+      <div class="footer-col"><h4>Documents</h4><ul>
+        <li><a onclick="quickGrade('Grade 8')">Grade 8 Docs</a></li>
+        <li><a onclick="quickGrade('Grade 9')">Grade 9 Docs</a></li>
+        <li><a onclick="quickGrade('Grade 10')">Grade 10 Docs</a></li>
+        <li><a onclick="quickGrade('Grade 11')">Grade 11 Docs</a></li>
+        <li><a onclick="quickGrade('Grade 12')">Grade 12 Docs</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Portal</h4><ul>
+        <li><a onclick="goPage('signin')">Sign In / Register</a></li>
+        <li><a onclick="requireLogin('upload')">Upload Documents</a></li>
+        <li><a onclick="goPage('resources')">Browse Library</a></li>
+        <li><a onclick="requireLogin('portal')">My Dashboard</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>School</h4><ul>
+        <li><a onclick="goPage('contact')">Contact Us</a></li>
+        <li><a href="tel:+27793151796">📞 +27 79 315 1796</a></li>
+        <li><a>Hours: 07:20 – 16:00</a></li>
+        <li><a>Burgersfort, Limpopo</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Potoko Secondary School (PTK). All rights reserved. | UNITY IS STRENGTH</p>
+      <p class="footer-dev">Designed &amp; Developed by Karabo Malakane</p>
+    </div>
+  </footer>
+</div><!-- end page-home -->
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: DOCUMENTS / RESOURCES
+═══════════════════════════════════════ -->
+<div class="page" id="page-resources">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="ph-breadcrumb"><span onclick="goPage('home')">Home</span> › Documents</div>
+      <h1 class="ph-title">📚 Document Library</h1>
+      <p class="ph-sub">Browse, search, preview, and download study materials organised by grade and subject.</p>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="search-bar" style="max-width:480px;margin-bottom:20px;">
+      <span>🔍</span>
+      <input type="text" id="res-search" placeholder="Search documents, subjects, grades..." oninput="filterResources()">
+    </div>
+    <div class="filter-tags" id="res-filters">
+      <span class="ftag active" onclick="setFilter(this,'all')">All</span>
+      <span class="ftag" onclick="setFilter(this,'Grade 8')">Grade 8</span>
+      <span class="ftag" onclick="setFilter(this,'Grade 9')">Grade 9</span>
+      <span class="ftag" onclick="setFilter(this,'Grade 10')">Grade 10</span>
+      <span class="ftag" onclick="setFilter(this,'Grade 11')">Grade 11</span>
+      <span class="ftag" onclick="setFilter(this,'Grade 12')">Grade 12</span>
+      <span class="ftag" onclick="setFilter(this,'Mathematics')">Maths</span>
+      <span class="ftag" onclick="setFilter(this,'English')">English</span>
+      <span class="ftag" onclick="setFilter(this,'Sciences')">Sciences</span>
+    </div>
+    <div style="background:var(--navy2);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+      <div class="table-wrap">
+        <table class="ptk-table" id="res-table">
+          <thead><tr><th>Document</th><th>Grade</th><th>Subject</th><th>Type</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="res-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="res-empty" style="text-align:center;padding:48px;color:var(--gray);display:none;">
+      <p style="font-size:2rem;margin-bottom:12px;">📭</p>
+      <p>No documents found. <span style="color:var(--gold);cursor:pointer;" onclick="requireLogin('upload')">Upload the first one →</span></p>
+    </div>
+  </div>
+  <footer style="background:#060E1C;border-top:1px solid var(--border);padding:16px 5%;text-align:center;">
+    <p style="font-size:.72rem;color:rgba(255,255,255,.2);">© 2026 PTK | <span style="color:var(--gold);opacity:.6;">Designed &amp; Developed by Karabo Malakane</span></p>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: UPLOAD (LOGIN REQUIRED)
+═══════════════════════════════════════ -->
+<div class="page" id="page-upload">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="ph-breadcrumb"><span onclick="goPage('home')">Home</span> › Upload Documents</div>
+      <h1 class="ph-title">⬆ Upload Documents</h1>
+      <p class="ph-sub">Share notes, past papers, assignments, and study material with the PTK community.</p>
+    </div>
+  </div>
+  <div class="page-body">
+
+    <!-- LOGIN GATE shown when not logged in -->
+    <div id="upload-gate" style="display:none;">
+      <div class="upload-lock-banner">
+        <div class="ulb-icon">🔐</div>
+        <div class="ulb-text">
+          <h3>Sign In to Upload Documents</h3>
+          <p>You need a PTK account to upload documents. Sign in or create a free account to contribute to the library and help your fellow learners.</p>
+        </div>
+        <div class="ulb-actions">
+          <button class="btn btn-gold" onclick="goPage('signin')">🔐 Sign In</button>
+          <button class="btn btn-ghost2" onclick="switchToRegister()">Create Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD FORM shown when logged in -->
+    <div id="upload-form-wrap" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;" class="upload-grid">
+        <div>
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+            <div class="drop-zone-icon">📂</div>
+            <p><strong>Click to browse</strong> or drag &amp; drop your files here</p>
+            <p style="margin-top:8px;font-size:.78rem;">Supports PDF, DOCX, PPT, PPTX, JPG, PNG — Max 50MB</p>
+          </div>
+          <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" onchange="handleFiles(this.files)">
+
+          <div style="margin-top:24px;">
+            <div class="form-group"><label class="form-label">Document Title *</label><input type="text" class="form-input" id="doc-title" placeholder="e.g. Grade 10 Maths Term 1 Notes"></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Grade *</label>
+                <select class="form-select" id="doc-grade"><option value="">Select Grade</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Subject *</label>
+                <select class="form-select" id="doc-subject"><option value="">Select Subject</option><option>Mathematics</option><option>English</option><option>Physical Sciences</option><option>Life Sciences</option><option>Geography</option><option>History</option><option>Accounting</option><option>Business Studies</option><option>Economics</option><option>Life Orientation</option><option>Sepedi</option><option>Agricultural Sciences</option><option>Other</option></select>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Document Type</label>
+              <select class="form-select" id="doc-type"><option>Notes</option><option>Past Paper</option><option>Assignment</option><option>Worksheet</option><option>Textbook Chapter</option><option>Other</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Description (optional)</label><textarea class="form-textarea" id="doc-desc" placeholder="Brief description of the document..."></textarea></div>
+            <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="submitUpload()">⬆ Upload Document</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:700;text-transform:uppercase;">My Recent Uploads</h3>
+            <span style="font-size:.75rem;color:var(--gray);" id="upload-count">0 files</span>
+          </div>
+          <div id="upload-list" style="display:flex;flex-direction:column;gap:12px;">
+            <p style="color:var(--gray);font-size:.85rem;text-align:center;padding:32px;">No documents uploaded yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer style="background:#060E1C;border-top:1px solid var(--border);padding:16px 5%;text-align:center;">
+    <p style="font-size:.72rem;color:rgba(255,255,255,.2);">© 2026 PTK | <span style="color:var(--gold);opacity:.6;">Designed &amp; Developed by Karabo Malakane</span></p>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: STUDENT PORTAL (LOGIN REQUIRED)
+═══════════════════════════════════════ -->
+<div class="page" id="page-portal">
+  <div id="portal-gate" style="display:none;min-height:60vh;display:none;align-items:center;justify-content:center;padding:60px 5%;">
+    <div style="text-align:center;max-width:440px;">
+      <div style="font-size:3rem;margin-bottom:20px;">🔐</div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:800;text-transform:uppercase;margin-bottom:12px;">Sign In Required</h2>
+      <p style="color:var(--gray);font-size:.9rem;line-height:1.7;margin-bottom:28px;">Your personal portal — dashboard, uploaded documents, and subject progress — requires a PTK account.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="goPage('signin')">🔐 Sign In</button>
+        <button class="btn btn-ghost2" onclick="switchToRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="portal-content" style="display:none;">
+    <div class="dashboard-grid">
+      <div class="dash-sidebar">
+        <div class="dash-sidebar-title">Student Portal</div>
+        <div class="dash-nav-item active" onclick="dashSwitch(this,'dash-overview')">🏠 &nbsp;Overview</div>
+        <div class="dash-nav-item" onclick="dashSwitch(this,'dash-my-docs')">📂 &nbsp;My Documents</div>
+        <div class="dash-nav-item" onclick="dashSwitch(this,'dash-subjects')">📖 &nbsp;My Subjects</div>
+        <div class="dash-nav-item" onclick="dashSwitch(this,'dash-announcements')">📢 &nbsp;Announcements</div>
+        <div class="dash-nav-item" onclick="dashSwitch(this,'dash-profile')">👤 &nbsp;Profile</div>
+        <div style="margin-top:auto;padding:20px;">
+          <button class="btn btn-ghost2 btn-sm" style="width:100%;justify-content:center;" onclick="doLogout()">← Sign Out</button>
+        </div>
+      </div>
+      <div class="dash-main">
+        <div id="dash-overview">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:800;text-transform:uppercase;">Welcome back, <span id="portal-username">Learner</span> 👋</h2>
+              <p style="color:var(--gray);font-size:.85rem;margin-top:4px;">Potoko Secondary School — Student Dashboard</p>
+            </div>
+            <div class="badge badge-gold" id="portal-grade-badge">Grade 10</div>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-stat"><div class="mini-stat-num" id="ds-total">0</div><div class="mini-stat-label">My Uploads</div></div>
+            <div class="mini-stat"><div class="mini-stat-num">5</div><div class="mini-stat-label">Subjects</div></div>
+            <div class="mini-stat"><div class="mini-stat-num">3</div><div class="mini-stat-label">Announcements</div></div>
+            <div class="mini-stat"><div class="mini-stat-num">Term 2</div><div class="mini-stat-label">Current Term</div></div>
+          </div>
+          <div class="sec-divider">Recent Uploads</div>
+          <div style="display:flex;flex-direction:column;gap:12px;" id="dash-recent"></div>
+          <div class="sec-divider">Quick Actions</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="goPage('upload')">⬆ Upload Document</button>
+            <button class="btn btn-ghost2" onclick="goPage('resources')">📚 Browse Library</button>
+          </div>
+        </div>
+
+        <div id="dash-my-docs" style="display:none;">
+          <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:800;text-transform:uppercase;margin-bottom:24px;">My Uploaded Documents</h2>
+          <div id="dash-docs-list"></div>
+        </div>
+
+        <div id="dash-subjects" style="display:none;">
+          <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:800;text-transform:uppercase;margin-bottom:24px;">My Subjects</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;">
+            <div class="card" style="padding:20px;"><div style="font-size:1.4rem;margin-bottom:10px;">📐</div><div style="font-weight:700;margin-bottom:4px;">Mathematics</div><div style="font-size:.78rem;color:var(--gray);margin-bottom:12px;">Gr10</div><div class="prog-bar-wrap"><div class="prog-bar" style="width:72%"></div></div><div style="font-size:.72rem;color:var(--gray);margin-top:6px;">72% — Term 2</div></div>
+            <div class="card" style="padding:20px;"><div style="font-size:1.4rem;margin-bottom:10px;">📝</div><div style="font-weight:700;margin-bottom:4px;">English</div><div style="font-size:.78rem;color:var(--gray);margin-bottom:12px;">Gr10</div><div class="prog-bar-wrap"><div class="prog-bar" style="width:85%"></div></div><div style="font-size:.72rem;color:var(--gray);margin-top:6px;">85% — Term 2</div></div>
+            <div class="card" style="padding:20px;"><div style="font-size:1.4rem;margin-bottom:10px;">⚗️</div><div style="font-weight:700;margin-bottom:4px;">Physical Sciences</div><div style="font-size:.78rem;color:var(--gray);margin-bottom:12px;">Gr10</div><div class="prog-bar-wrap"><div class="prog-bar" style="width:60%"></div></div><div style="font-size:.72rem;color:var(--gray);margin-top:6px;">60% — Term 2</div></div>
+            <div class="card" style="padding:20px;"><div style="font-size:1.4rem;margin-bottom:10px;">🌍</div><div style="font-weight:700;margin-bottom:4px;">Geography</div><div style="font-size:.78rem;color:var(--gray);margin-bottom:12px;">Gr10</div><div class="prog-bar-wrap"><div class="prog-bar" style="width:78%"></div></div><div style="font-size:.72rem;color:var(--gray);margin-top:6px;">78% — Term 2</div></div>
+            <div class="card" style="padding:20px;"><div style="font-size:1.4rem;margin-bottom:10px;">💼</div><div style="font-weight:700;margin-bottom:4px;">Business Studies</div><div style="font-size:.78rem;color:var(--gray);margin-bottom:12px;">Gr10</div><div class="prog-bar-wrap"><div class="prog-bar" style="width:90%"></div></div><div style="font-size:.72rem;color:var(--gray);margin-top:6px;">90% — Term 2</div></div>
+          </div>
+        </div>
+
+        <div id="dash-announcements" style="display:none;">
+          <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:800;text-transform:uppercase;margin-bottom:24px;">Announcements</h2>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="ann-card"><div class="ann-icon">🚨</div><div><div class="ann-title">Grade 12 Trial Exam Timetable Available</div><div class="ann-body">Collect your personalised timetable from the admin office. Exams begin 3 June 2026.</div><div class="ann-date">15 May 2026 · Important</div></div></div>
+            <div class="ann-card"><div class="ann-icon">📖</div><div><div class="ann-title">Library Extended Hours — Exam Season</div><div class="ann-body">The school library will be open until 16:00 on weekdays throughout June and July.</div><div class="ann-date">10 May 2026</div></div></div>
+            <div class="ann-card"><div class="ann-icon">🏆</div><div><div class="ann-title">Academic Awards Ceremony — 28 May</div><div class="ann-body">Top performers from Term 1 will be recognised at the Academic Awards Ceremony on 28 May in the school hall.</div><div class="ann-date">5 May 2026</div></div></div>
+          </div>
+        </div>
+
+        <div id="dash-profile" style="display:none;">
+          <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:800;text-transform:uppercase;margin-bottom:24px;">My Profile</h2>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start;flex-wrap:wrap;">
+            <div style="width:80px;height:80px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.8rem;color:var(--navy);" id="profile-avatar">L</div>
+            <div>
+              <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="profile-name-field" value="" /></div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Grade</label><input class="form-input" id="profile-grade-field" value="" /></div>
+                <div class="form-group"><label class="form-label">SA ID Number</label><input class="form-input" id="profile-id-field" value="" placeholder="13-digit SA ID number" /></div>
+              </div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="profile-email-field" value="" /></div>
+              <button class="btn btn-gold" onclick="showToast('✅ Profile saved.','success')">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: SIGN IN / REGISTER
+═══════════════════════════════════════ -->
+<div class="page" id="page-signin">
+  <div style="min-height:calc(100vh - 112px);display:flex;align-items:center;justify-content:center;padding:40px 20px;">
+    <div style="width:100%;max-width:440px;">
+      <div style="text-align:center;margin-bottom:32px;">
+        <div style="width:56px;height:56px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.2rem;color:var(--navy);margin:0 auto 16px;">PTK</div>
+        <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:800;text-transform:uppercase;">Sign In to PTK</h1>
+        <p style="color:var(--gray);font-size:.85rem;margin-top:6px;">Access your student portal &amp; upload documents</p>
+      </div>
+      <div style="background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:32px;">
+        <div style="display:flex;gap:0;background:rgba(255,255,255,.05);border-radius:8px;padding:4px;margin-bottom:28px;">
+          <button id="tab-btn-login" class="signin-tab" onclick="switchSigninTab(this,'tab-login')" style="flex:1;padding:10px;border:none;background:var(--gold);color:var(--navy);border-radius:6px;font-family:'Barlow',sans-serif;font-weight:700;font-size:.82rem;text-transform:uppercase;cursor:pointer;transition:all .2s;">Log In</button>
+          <button id="tab-btn-register" class="signin-tab" onclick="switchSigninTab(this,'tab-register')" style="flex:1;padding:10px;border:none;background:transparent;color:var(--gray);border-radius:6px;font-family:'Barlow',sans-serif;font-weight:700;font-size:.82rem;text-transform:uppercase;cursor:pointer;transition:all .2s;">Register</button>
+        </div>
+        <div id="tab-login">
+          <div class="form-group"><label class="form-label">Email or SA ID Number</label><input class="form-input" id="login-email" placeholder="e.g. learner@email.com" /></div>
+          <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="login-pass" placeholder="Enter your password" /></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:.78rem;flex-wrap:wrap;gap:8px;">
+            <label style="display:flex;gap:8px;align-items:center;color:var(--gray);cursor:pointer;"><input type="checkbox" style="accent-color:var(--gold)"> Remember me</label>
+            <span style="color:var(--gold);cursor:pointer;">Forgot password?</span>
+          </div>
+          <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="doLogin()">🔐 Sign In</button>
+        </div>
+        <div id="tab-register" style="display:none;">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="reg-fname" placeholder="First name" /></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="reg-lname" placeholder="Last name" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">SA ID Number *</label><input class="form-input" id="reg-id" placeholder="13-digit South African ID number" maxlength="13" /></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="reg-email" placeholder="your@email.com" /></div>
+          <div class="form-group"><label class="form-label">Grade</label>
+            <select class="form-select" id="reg-grade"><option value="">Select your grade</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="reg-pass" placeholder="Create a password" /></div>
+          <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="doRegister()">✅ Create Account</button>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:.78rem;color:var(--gray);margin-top:16px;">Need help? <span style="color:var(--gold);cursor:pointer;" onclick="goPage('contact')">Contact the school admin →</span></p>
+    </div>
+  </div>
+  <footer style="background:#060E1C;border-top:1px solid var(--border);padding:16px 5%;text-align:center;">
+    <p style="font-size:.72rem;color:rgba(255,255,255,.2);">© 2026 PTK | <span style="color:var(--gold);opacity:.6;">Designed &amp; Developed by Karabo Malakane</span></p>
+  </footer>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PAGE: CONTACT — SCHOOL DETAILS ONLY
+═══════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="ph-breadcrumb"><span onclick="goPage('home')">Home</span> › Contact</div>
+      <h1 class="ph-title">📍 Contact Us</h1>
+      <p class="ph-sub">Reach out to Potoko Secondary School — we're here to help.</p>
+    </div>
+  </div>
+  <div class="page-body">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;max-width:860px;">
+      <div class="ann-card"><div class="ann-icon">📞</div><div><div class="ann-title">Phone</div><div class="ann-body"><a href="tel:+27793151796" style="color:var(--gold);text-decoration:none;">+27 79 315 1796</a><br><span style="font-size:.78rem;color:var(--gray);">Monday – Friday, 07:20 – 16:00</span></div></div></div>
+      <div class="ann-card"><div class="ann-icon">📍</div><div><div class="ann-title">Location</div><div class="ann-body">Shakung Village, Moroke<br>Burgersfort, Limpopo<br>South Africa</div></div></div>
+      <div class="ann-card"><div class="ann-icon">🕐</div><div><div class="ann-title">School Hours</div><div class="ann-body">Monday – Friday: 07:20 – 16:00<br>Weekends &amp; Public Holidays: Closed</div></div></div>
+      <div class="ann-card"><div class="ann-icon">🏫</div><div><div class="ann-title">Grades Offered</div><div class="ann-body">Grades 8 to 12<br>CAPS Curriculum<br>DBE Registered</div></div></div>
+      <div class="ann-card"><div class="ann-icon">📧</div><div><div class="ann-title">Online Support</div><div class="ann-body">For document or portal help, sign in and use your student dashboard, or call us during school hours.</div></div></div>
+      <div class="ann-card"><div class="ann-icon">🚶</div><div><div class="ann-title">Walk-In Welcome</div><div class="ann-body">Walk-ins are welcome during school hours. No appointment needed for general enquiries.</div></div></div>
+    </div>
+  </div>
+  <footer style="background:#060E1C;border-top:1px solid var(--border);padding:16px 5%;text-align:center;">
+    <p style="font-size:.72rem;color:rgba(255,255,255,.2);">© 2026 PTK | <span style="color:var(--gold);opacity:.6;">Designed &amp; Developed by Karabo Malakane</span></p>
+  </footer>
+</div>
+
+
+<!-- PREVIEW MODAL -->
+<div class="modal-overlay" id="preview-modal" onclick="closePreview(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="preview-title">Document Preview</h3>
+      <button class="modal-close" onclick="closePreviewBtn()">✕</button>
+    </div>
+    <div class="modal-body" id="preview-body"></div>
+  </div>
+</div>
+
+
+<script>
+/* ═══════════════════════════
+   SESSION STATE
+═══════════════════════════ */
+let loggedIn = false;
+let currentUser = null;
+
+function getSession() {
+  try { return JSON.parse(sessionStorage.getItem('ptk_session') || 'null'); } catch { return null; }
+}
+function setSession(u) {
+  sessionStorage.setItem('ptk_session', JSON.stringify(u));
+  loggedIn = true; currentUser = u;
+}
+function clearSession() {
+  sessionStorage.removeItem('ptk_session');
+  loggedIn = false; currentUser = null;
+}
+function initSession() {
+  const s = getSession();
+  if (s) { loggedIn = true; currentUser = s; }
+}
+
+/* ═══════════════════════════
+   PAGE ROUTER
+═══════════════════════════ */
+let currentPage = 'home';
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('nav-active'));
+  const nl = document.getElementById('nl-' + id);
+  if (nl) nl.classList.add('nav-active');
+  currentPage = id;
+  window.scrollTo(0, 0);
+  closeMobile();
+  if (id === 'resources') renderResources();
+  if (id === 'portal')    renderPortal();
+  if (id === 'upload')    renderUploadPage();
+  if (id === 'home')      renderHome();
+}
+
+function requireLogin(dest) {
+  if (loggedIn) { goPage(dest); }
+  else { showToast('🔐 Please sign in to access this feature.', 'error'); setTimeout(() => goPage('signin'), 600); }
+}
+
+/* ═══ MOBILE ═══ */
+function toggleMobile() { document.getElementById('mobile-menu').classList.toggle('open'); }
+function closeMobile()  { document.getElementById('mobile-menu').classList.remove('open'); }
+
+/* ═══ THEME ═══ */
+function toggleTheme() { document.body.classList.toggle('light-mode'); }
+
+/* ═══ LOADER ═══ */
+window.addEventListener('load', () => {
+  initSession();
+  setTimeout(() => {
+    const l = document.getElementById('loader');
+    l.classList.add('hidden');
+    setTimeout(() => l.remove(), 500);
+    initReveal();
+    renderHome();
+  }, 1400);
+});
+
+/* ═══ REVEAL ═══ */
+function initReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) { setTimeout(() => e.target.classList.add('on'), i * 70); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+
+/* ═══ TOAST ═══ */
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.className = '', 3600);
+}
+
+/* ═══════════════════════════
+   DOCUMENT STORAGE
+═══════════════════════════ */
+function getDocs() { try { return JSON.parse(localStorage.getItem('ptk_docs') || '[]'); } catch { return []; } }
+function saveDocs(d) { localStorage.setItem('ptk_docs', JSON.stringify(d)); }
+
+function getSeedDocs() {
+  return [
+    { id:'s1', title:'Grade 10 Mathematics — Functions & Graphs',     grade:'Grade 10', subject:'Mathematics',       type:'Notes',      date:'10 May 2026', fileName:'gr10-maths-functions.pdf',  size:'1.2 MB', uploader:'PTK Admin' },
+    { id:'s2', title:'Grade 12 English — Essay Writing Guide',         grade:'Grade 12', subject:'English',           type:'Notes',      date:'8 May 2026',  fileName:'gr12-english-essays.pdf',   size:'890 KB', uploader:'PTK Admin' },
+    { id:'s3', title:'Grade 8 Natural Sciences — Cells & Organisms',   grade:'Grade 8',  subject:'Natural Sciences',  type:'Notes',      date:'5 May 2026',  fileName:'gr8-natscience.pdf',        size:'2.1 MB', uploader:'PTK Admin' },
+    { id:'s4', title:'Grade 11 Physical Sciences — Waves & Sound',     grade:'Grade 11', subject:'Physical Sciences', type:'Past Paper', date:'2 May 2026',  fileName:'gr11-physci-waves.pdf',     size:'740 KB', uploader:'PTK Admin' },
+    { id:'s5', title:'Grade 9 Geography — Climate & Biomes',           grade:'Grade 9',  subject:'Geography',         type:'Worksheet',  date:'28 Apr 2026', fileName:'gr9-geo-climate.pdf',       size:'560 KB', uploader:'PTK Admin' },
+    { id:'s6', title:'Grade 12 Accounting — Financial Statements',     grade:'Grade 12', subject:'Accounting',        type:'Notes',      date:'25 Apr 2026', fileName:'gr12-accounting-fs.pdf',    size:'1.5 MB', uploader:'PTK Admin' },
+    { id:'s7', title:'Grade 10 Life Sciences — DNA & Genetics',        grade:'Grade 10', subject:'Life Sciences',     type:'Notes',      date:'20 Apr 2026', fileName:'gr10-lifesci-dna.pdf',      size:'2.3 MB', uploader:'PTK Admin' },
+    { id:'s8', title:'Grade 8 Mathematics — Number Patterns',          grade:'Grade 8',  subject:'Mathematics',       type:'Worksheet',  date:'15 Apr 2026', fileName:'gr8-maths-patterns.pdf',    size:'480 KB', uploader:'PTK Admin' },
+  ];
+}
+
+function allDocs() { return [...getSeedDocs(), ...getDocs()]; }
+
+function fileIcon(name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  if (ext === 'pdf')                     return { cls:'file-pdf',   icon:'📕', bg:'rgba(231,76,60,.12)'  };
+  if (['doc','docx'].includes(ext))      return { cls:'file-doc',   icon:'📘', bg:'rgba(52,152,219,.12)' };
+  if (['ppt','pptx'].includes(ext))      return { cls:'file-ppt',   icon:'📙', bg:'rgba(230,126,34,.12)' };
+  if (['jpg','jpeg','png'].includes(ext))return { cls:'file-img',   icon:'🖼️', bg:'rgba(46,204,113,.12)' };
+  return { cls:'file-other', icon:'📄', bg:'rgba(149,165,166,.12)' };
+}
+
+function thumbBg(name) { return fileIcon(name).bg; }
+
+/* ═══════════════════════════
+   HOME RENDER
+═══════════════════════════ */
+function renderHome() {
+  const docs = allDocs();
+  // update count
+  const cnt = document.getElementById('home-total-count');
+  if (cnt) cnt.textContent = docs.length;
+
+  // doc cards — show latest 8
+  const grid = document.getElementById('home-doc-cards');
+  if (!grid) return;
+  const show = docs.slice(0, 8);
+  if (!show.length) {
+    grid.innerHTML = '<p style="color:var(--gray);text-align:center;padding:32px;grid-column:1/-1;">No documents yet. Be the first to upload!</p>';
+    return;
+  }
+  grid.innerHTML = show.map(d => {
+    const fi = fileIcon(d.fileName);
+    return `<div class="doc-card" onclick="openPreview('${d.id}')">
+      <div class="doc-card-thumb" style="background:${fi.bg};">
+        ${fi.icon}
+        <span class="badge badge-gold dc-badge">${d.grade}</span>
+      </div>
+      <div class="doc-card-body">
+        <div class="doc-card-title">${d.title}</div>
+        <div class="doc-card-meta">
+          <span>${d.subject}</span>
+          <span class="badge badge-gray">${d.type || 'Notes'}</span>
+        </div>
+      </div>
+      <div class="doc-card-footer">
+        <button class="btn btn-success" onclick="event.stopPropagation();openPreview('${d.id}')">👁 View</button>
+        <button class="btn btn-ghost2" onclick="event.stopPropagation();showToast('⬇️ Downloading...','success')">⬇</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════
+   HERO SEARCH
+═══════════════════════════ */
+function heroSearch() {
+  const q = document.getElementById('hero-search-input').value.trim();
+  goPage('resources');
+  setTimeout(() => {
+    const inp = document.getElementById('res-search');
+    if (inp) { inp.value = q; filterResources(); }
+  }, 80);
+}
+function quickGrade(g) {
+  goPage('resources');
+  setTimeout(() => {
+    activeFilter = g;
+    document.querySelectorAll('#res-filters .ftag').forEach(t => t.classList.toggle('active', t.textContent.trim() === g || (g === 'all' && t.textContent.trim() === 'All')));
+    filterResources();
+  }, 80);
+}
+function quickSubject(s) {
+  goPage('resources');
+  setTimeout(() => {
+    activeFilter = s;
+    document.querySelectorAll('#res-filters .ftag').forEach(t => t.classList.toggle('active', t.textContent.trim().toLowerCase() === s.toLowerCase()));
+    filterResources();
+  }, 80);
+}
+function jumpSubject(s) { quickSubject(s); }
+
+/* ═══════════════════════════
+   RESOURCES / LIBRARY
+═══════════════════════════ */
+let activeFilter = 'all';
+function setFilter(el, val) {
+  document.querySelectorAll('#res-filters .ftag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active'); activeFilter = val; filterResources();
+}
+function filterResources() {
+  const q = (document.getElementById('res-search')?.value || '').toLowerCase();
+  const filtered = allDocs().filter(d => {
+    const mf = activeFilter === 'all' || d.grade === activeFilter || d.subject.includes(activeFilter)
+               || (activeFilter === 'Sciences' && (d.subject.includes('Science') || d.subject.includes('Life')));
+    const ms = !q || d.title.toLowerCase().includes(q) || d.subject.toLowerCase().includes(q) || d.grade.toLowerCase().includes(q);
+    return mf && ms;
+  });
+  renderTable(filtered);
+}
+function renderResources() { activeFilter = 'all'; document.querySelectorAll('#res-filters .ftag').forEach((t,i) => t.classList.toggle('active', i===0)); filterResources(); }
+
+function renderTable(docs) {
+  const tbody = document.getElementById('res-tbody');
+  const empty = document.getElementById('res-empty');
+  const table = document.getElementById('res-table');
+  if (!docs.length) { tbody.innerHTML = ''; empty.style.display = 'block'; table.style.display = 'none'; return; }
+  empty.style.display = 'none'; table.style.display = 'table';
+  tbody.innerHTML = docs.map(d => {
+    const fi = fileIcon(d.fileName);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:12px;">
+        <div class="file-icon ${fi.cls}">${fi.icon}</div>
+        <div><div style="font-weight:600;font-size:.88rem;">${d.title}</div><div style="font-size:.72rem;color:var(--gray);margin-top:2px;">${d.fileName} · ${d.size || ''}</div></div>
+      </div></td>
+      <td><span class="badge badge-gold">${d.grade}</span></td>
+      <td style="color:var(--offwhite);font-size:.86rem;">${d.subject}</td>
+      <td><span class="badge badge-gray">${d.type || 'Notes'}</span></td>
+      <td style="color:var(--gray);font-size:.8rem;">${d.date}</td>
+      <td><div style="display:flex;gap:8px;">
+        <button class="btn btn-success btn-sm" onclick="openPreview('${d.id}')">👁 View</button>
+        <button class="btn btn-ghost2 btn-sm" onclick="showToast('⬇️ Downloading...','success')">⬇</button>
+        ${typeof d.id === 'number' ? `<button class="btn btn-danger btn-sm" onclick="deleteDoc(${d.id})">🗑</button>` : ''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteDoc(id) {
+  saveDocs(getDocs().filter(d => d.id !== id));
+  showToast('🗑️ Document deleted.', 'error');
+  if (currentPage === 'resources') renderResources();
+  if (currentPage === 'portal')    renderDashboard();
+  if (currentPage === 'upload')    renderUploadList();
+  renderHome();
+}
+
+/* ═══════════════════════════
+   UPLOAD PAGE
+═══════════════════════════ */
+function renderUploadPage() {
+  const gate = document.getElementById('upload-gate');
+  const form = document.getElementById('upload-form-wrap');
+  if (loggedIn) { gate.style.display = 'none'; form.style.display = 'block'; renderUploadList(); }
+  else          { gate.style.display = 'block'; form.style.display = 'none'; }
+}
+
+const dz = document.getElementById('drop-zone');
+['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag-over'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag-over'); }));
+dz.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+
+let pendingFile = null;
+function handleFiles(files) {
+  if (!files.length) return;
+  pendingFile = files[0];
+  dz.innerHTML = `<div class="drop-zone-icon">✅</div><p><strong>${pendingFile.name}</strong></p><p style="margin-top:8px;font-size:.78rem;color:var(--gold);">${(pendingFile.size/1024).toFixed(1)} KB — Ready to upload</p>`;
+}
+
+function submitUpload() {
+  if (!loggedIn) { showToast('🔐 Please sign in to upload.', 'error'); return; }
+  const title   = document.getElementById('doc-title').value.trim();
+  const grade   = document.getElementById('doc-grade').value;
+  const subject = document.getElementById('doc-subject').value;
+  const type    = document.getElementById('doc-type').value;
+  const desc    = document.getElementById('doc-desc').value.trim();
+  const fname   = pendingFile ? pendingFile.name : (title ? title + '.pdf' : '');
+  if (!title || !grade || !subject) { showToast('⚠️ Please fill in Title, Grade, and Subject.', 'error'); return; }
+  if (!fname) { showToast('⚠️ Please select a file to upload.', 'error'); return; }
+  const docs = getDocs();
+  docs.unshift({ id: Date.now(), title, grade, subject, type, desc, fileName: fname, date: new Date().toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'}), size: pendingFile ? (pendingFile.size/1024).toFixed(1)+' KB' : 'Unknown', uploader: currentUser?.name || 'Learner' });
+  saveDocs(docs);
+  showToast('✅ "' + title + '" uploaded!', 'success');
+  document.getElementById('doc-title').value = '';
+  document.getElementById('doc-grade').value = '';
+  document.getElementById('doc-subject').value = '';
+  document.getElementById('doc-desc').value = '';
+  pendingFile = null;
+  dz.innerHTML = `<div class="drop-zone-icon">📂</div><p><strong>Click to browse</strong> or drag &amp; drop your files here</p><p style="margin-top:8px;font-size:.78rem;">Supports PDF, DOCX, PPT, PPTX, JPG, PNG — Max 50MB</p>`;
+  renderUploadList(); renderHome();
+}
+
+function renderUploadList() {
+  const docs = getDocs();
+  const el   = document.getElementById('upload-list');
+  const cnt  = document.getElementById('upload-count');
+  if (cnt) cnt.textContent = docs.length + ' file' + (docs.length !== 1 ? 's' : '');
+  if (!el) return;
+  if (!docs.length) { el.innerHTML = '<p style="color:var(--gray);font-size:.85rem;text-align:center;padding:32px;">No documents uploaded yet.</p>'; return; }
+  el.innerHTML = docs.slice(0,8).map(d => {
+    const fi = fileIcon(d.fileName);
+    return `<div style="display:flex;align-items:center;gap:14px;background:var(--navy2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;">
+      <div class="file-icon ${fi.cls}">${fi.icon}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.title}</div>
+        <div style="font-size:.72rem;color:var(--gray);margin-top:3px;">${d.grade} · ${d.subject} · ${d.date}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteDoc(${d.id})">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════
+   PORTAL
+═══════════════════════════ */
+function renderPortal() {
+  const gate    = document.getElementById('portal-gate');
+  const content = document.getElementById('portal-content');
+  if (loggedIn) {
+    gate.style.display    = 'none';
+    content.style.display = 'block';
+    renderDashboard();
+    // fill profile fields
+    if (currentUser) {
+      const n = document.getElementById('portal-username');
+      if (n) n.textContent = currentUser.name || 'Learner';
+      const gb = document.getElementById('portal-grade-badge');
+      if (gb) gb.textContent = currentUser.grade || 'Learner';
+      const av = document.getElementById('profile-avatar');
+      if (av) av.textContent = (currentUser.name || 'L')[0].toUpperCase();
+      const pn = document.getElementById('profile-name-field');
+      if (pn) pn.value = currentUser.name || '';
+      const pg = document.getElementById('profile-grade-field');
+      if (pg) pg.value = currentUser.grade || '';
+      const pi = document.getElementById('profile-id-field');
+      if (pi) pi.value = currentUser.saId || '';
+      const pe = document.getElementById('profile-email-field');
+      if (pe) pe.value = currentUser.email || '';
+    }
+  } else {
+    gate.style.display    = 'flex';
+    content.style.display = 'none';
+  }
+}
+
+function renderDashboard() {
+  const docs = getDocs();
+  const cnt  = document.getElementById('ds-total');
+  if (cnt) cnt.textContent = docs.length;
+  const rec = document.getElementById('dash-recent');
+  if (rec) {
+    if (!docs.length) {
+      rec.innerHTML = '<p style="color:var(--gray);font-size:.85rem;">No uploads yet. <span style="color:var(--gold);cursor:pointer;" onclick="goPage(\'upload\')">Upload your first document →</span></p>';
+    } else {
+      rec.innerHTML = docs.slice(0, 4).map(d => {
+        const fi = fileIcon(d.fileName);
+        return `<div class="ann-card"><div class="ann-icon">${fi.icon}</div><div><div class="ann-title">${d.title}</div><div class="ann-body">${d.grade} · ${d.subject} · ${d.type || 'Notes'}</div><div class="ann-date">${d.date}</div></div></div>`;
+      }).join('');
+    }
+  }
+  const ddl = document.getElementById('dash-docs-list');
+  if (ddl) {
+    if (!docs.length) {
+      ddl.innerHTML = '<p style="color:var(--gray);text-align:center;padding:40px;">No documents yet. <span style="color:var(--gold);cursor:pointer;" onclick="goPage(\'upload\')">Upload now →</span></p>';
+    } else {
+      ddl.innerHTML = `<div style="background:var(--navy2);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+        <div class="table-wrap"><table class="ptk-table"><thead><tr><th>Document</th><th>Grade</th><th>Subject</th><th>Date</th><th></th></tr></thead><tbody>
+        ${docs.map(d => { const fi = fileIcon(d.fileName); return `<tr>
+          <td><div style="display:flex;align-items:center;gap:10px;"><div class="file-icon ${fi.cls}">${fi.icon}</div><span style="font-size:.87rem;font-weight:600;">${d.title}</span></div></td>
+          <td><span class="badge badge-gold">${d.grade}</span></td>
+          <td style="font-size:.85rem;color:var(--offwhite);">${d.subject}</td>
+          <td style="font-size:.78rem;color:var(--gray);">${d.date}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteDoc(${d.id})">🗑</button></td>
+        </tr>`; }).join('')}
+        </tbody></table></div></div>`;
+    }
+  }
+}
+
+function dashSwitch(el, panelId) {
+  document.querySelectorAll('.dash-nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  ['dash-overview','dash-my-docs','dash-subjects','dash-announcements','dash-profile'].forEach(id => {
+    const p = document.getElementById(id);
+    if (p) p.style.display = id === panelId ? 'block' : 'none';
+  });
+  if (panelId === 'dash-my-docs') renderDashboard();
+}
+
+/* ═══════════════════════════
+   AUTH
+═══════════════════════════ */
+function switchSigninTab(btn, tabId) {
+  document.querySelectorAll('.signin-tab').forEach(t => { t.style.background='transparent'; t.style.color='var(--gray)'; });
+  btn.style.background = 'var(--gold)'; btn.style.color = 'var(--navy)';
+  ['tab-login','tab-register'].forEach(id => { document.getElementById(id).style.display = id === tabId ? 'block' : 'none'; });
+}
+
+function switchToRegister() {
+  goPage('signin');
+  setTimeout(() => {
+    const btn = document.getElementById('tab-btn-register');
+    if (btn) switchSigninTab(btn, 'tab-register');
+  }, 80);
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  if (!email || !pass) { showToast('⚠️ Enter your credentials.', 'error'); return; }
+  const user = { name: email.split('@')[0] || 'Learner', email, grade: 'Grade 10', saId: '' };
+  setSession(user);
+  showToast('✅ Signed in! Welcome back.', 'success');
+  setTimeout(() => goPage('portal'), 700);
+}
+
+function doRegister() {
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const saId  = document.getElementById('reg-id').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const grade = document.getElementById('reg-grade').value;
+  const pass  = document.getElementById('reg-pass').value;
+  if (!fname || !lname || !saId || !grade || !pass) { showToast('⚠️ Please fill in all required fields.', 'error'); return; }
+  if (saId.length !== 13 || isNaN(saId)) { showToast('⚠️ Please enter a valid 13-digit SA ID number.', 'error'); return; }
+  const user = { name: fname + ' ' + lname, email, grade, saId };
+  setSession(user);
+  showToast('🎉 Account created! Welcome, ' + fname + '.', 'success');
+  setTimeout(() => goPage('portal'), 700);
+}
+
+function doLogout() {
+  clearSession();
+  showToast('👋 Signed out.', 'info');
+  goPage('home');
+}
+
+/* ═══════════════════════════
+   PREVIEW MODAL
+═══════════════════════════ */
+function openPreview(id) {
+  const d = allDocs().find(x => String(x.id) === String(id));
+  if (!d) return;
+  const fi = fileIcon(d.fileName);
+  document.getElementById('preview-title').textContent = d.title;
+  document.getElementById('preview-body').innerHTML = `
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-size:4rem;margin-bottom:16px;">${fi.icon}</div>
+      <div style="font-weight:700;font-size:1rem;margin-bottom:10px;">${d.fileName}</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+        <span class="badge badge-gold">${d.grade}</span>
+        <span class="badge badge-blue">${d.subject}</span>
+        <span class="badge badge-gray">${d.type || 'Notes'}</span>
+      </div>
+      ${d.desc ? `<p style="color:var(--gray);font-size:.88rem;max-width:360px;margin:0 auto 20px;line-height:1.7;">${d.desc}</p>` : ''}
+      <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:24px;font-size:.8rem;color:var(--gray);line-height:1.9;text-align:left;max-width:360px;margin:0 auto 24px;">
+        <div>📅 Date: <strong style="color:var(--white);">${d.date}</strong></div>
+        <div style="margin-top:6px;">📦 Size: <strong style="color:var(--white);">${d.size || 'N/A'}</strong></div>
+        <div style="margin-top:6px;">👤 Uploaded by: <strong style="color:var(--white);">${d.uploader || 'PTK Admin'}</strong></div>
+      </div>
+      <button class="btn btn-gold" onclick="showToast('⬇️ Downloading — ${d.title.replace(/'/g,"\\'")}','success');closePreviewBtn()">⬇ Download Document</button>
+    </div>`;
+  document.getElementById('preview-modal').classList.add('open');
+}
+function closePreview(e) { if (e.target === document.getElementById('preview-modal')) closePreviewBtn(); }
+function closePreviewBtn() { document.getElementById('preview-modal').classList.remove('open'); }
+
+/* ═══ INIT ═══ */
+document.getElementById('nl-home').classList.add('nav-active');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePreviewBtn(); });
+</script>
+</body>
+</html>
